@@ -1,0 +1,1 @@
+- [Barber app hosting](barber-app-hosting.md) — app owns "/" via repurposed api-server service; dev run needs `replit secrets exec` for secrets.

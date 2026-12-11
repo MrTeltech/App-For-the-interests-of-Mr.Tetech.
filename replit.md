@@ -1,6 +1,8 @@
-# [Project name]
+# Barber SHOP Piła
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Loyalty-card PWA for a barber shop: clients collect stamps (9 paid visits, 10th haircut free), barbers stamp visits by PIN at `/barber`, owner manages settings at `/admin`.
+
+The app lives in `barber-lojalnosc/` (Node.js 22, built-in `node:sqlite`, no npm dependencies; DB file `barber-lojalnosc/data/barber.db`). It is served at `/` by the `artifacts/api-server: API Server` workflow. Tests: `cd barber-lojalnosc && SMS_PROVIDER=console node --test test/*.test.js`. With `SMS_PROVIDER=console` the login endpoint returns `demoCode` and the client shows it in a toast. Default barber: Jhon / PIN 1234.
 
 ## Run & Operate
 

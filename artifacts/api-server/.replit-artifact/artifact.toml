@@ -1,32 +1,30 @@
 kind = "api"
-previewPath = "/api" # TODO - should be excluded from preview in the first place
-title = "API Server"
+previewPath = "/"
+title = "Barber SHOP Piła"
 version = "1.0.0"
 id = "3B4_FFSkEVBkAeYMFRJ2e"
 
 [[services]]
-localPort = 8080
+localPort = 3000
 name = "API Server"
-paths = ["/api"]
+paths = ["/"]
+
+[services.env]
+PORT = "3000"
+SMS_PROVIDER = "console"
 
 [services.development]
-run = "pnpm --filter @workspace/api-server run dev"
+run = "cd ../../barber-lojalnosc && replit secrets exec --keys ADMIN_PASSWORD,SESSION_SECRET -- node --disable-warning=ExperimentalWarning src/server.js"
 
 [services.production]
 
-[services.production.build]
-args = ["pnpm", "--filter", "@workspace/api-server", "run", "build"]
-
-[services.production.build.env]
-NODE_ENV = "production"
-
 [services.production.run]
-# we don't run through pnpm to make startup faster in production
-args = ["node", "--enable-source-maps", "artifacts/api-server/dist/index.mjs"]
+args = ["node", "--disable-warning=ExperimentalWarning", "barber-lojalnosc/src/server.js"]
 
 [services.production.run.env]
-PORT = "8080"
-NODE_ENV = "production"
+PORT = "3000"
+SMS_PROVIDER = "console"
+DB_PATH = "barber-lojalnosc/data/barber.db"
 
 [services.production.health.startup]
-path = "/api/healthz"
+path = "/api/public/settings"
