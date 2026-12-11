@@ -1,0 +1,13 @@
+{
+  "name": "barber-lojalnosc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Program lojalnościowy i polecenia dla barber shopu (PWA). Zero zależności: Node.js 22 + wbudowany SQLite.",
+  "main": "src/server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "SMS_PROVIDER=console node --watch --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  }
+}

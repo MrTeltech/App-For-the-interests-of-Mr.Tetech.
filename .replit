@@ -1,4 +1,4 @@
-modules = ["nodejs-24"]
+modules = ["nodejs-22"]
 
 [deployment]
 router = "application"
@@ -11,6 +11,27 @@ env = { "CI" = "true" }
 [workflows]
 runButton = "Project"
 
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Barber SHOP Piła"
+
+[[workflows.workflow]]
+name = "Barber SHOP Piła"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd barber-lojalnosc && replit secrets exec --keys ADMIN_PASSWORD,SESSION_SECRET -- env PORT=3000 SMS_PROVIDER=console node --disable-warning=ExperimentalWarning src/server.js"
+waitForPort = 3000
+
 [agent]
 stack = "PNPM_WORKSPACE"
 expertMode = true
@@ -18,3 +39,9 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+PORT = "3000"
+SMS_PROVIDER = "console"

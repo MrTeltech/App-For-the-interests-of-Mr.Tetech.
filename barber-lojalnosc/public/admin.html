@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel właściciela</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="wide">
+  <header class="top">
+    <h1>Panel właściciela</h1>
+    <button class="link hidden" id="logout">Wyloguj</button>
+  </header>
+
+  <section id="login" class="card hidden" style="max-width:420px">
+    <label for="pwd">Hasło</label>
+    <input id="pwd" type="password" autocomplete="current-password">
+    <button id="loginBtn">Zaloguj</button>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="tabs">
+      <button data-tab="stats" class="active">Statystyki</button>
+      <button data-tab="clients">Klienci</button>
+      <button data-tab="barbers">Barberzy</button>
+      <button data-tab="settings">Ustawienia</button>
+    </div>
+    <div id="tab"></div>
+  </section>
+</main>
+
+<script src="/common.js"></script>
+<script>
+'use strict';
+let token = store.get('ownerToken');
+let current = 'stats';
+
+const call = (path, opts = {}) => api(path, { ...opts, token }).catch((e) => {
+  if (e.status === 401) { store.del('ownerToken'); location.reload(); }
+  throw e;
+});
+
+function init() {
+  if (!token) return $('#login').classList.remove('hidden');
+  $('#login').classList.add('hidden');
+  $('#panel').classList.remove('hidden');
+  $('#logout').classList.remove('hidden');
+  show(current);
+}
+
+$('#loginBtn').addEventListener('click', async () => {
+  try {
+    const r = await api('/api/admin/login', { method: 'POST', body: { password: $('#pwd').value } });
+    token = r.token; store.set('ownerToken', token); init();
+  } catch (e) { toast(e.message, true); }
+});
+$('#logout').addEventListener('click', () => { store.del('ownerToken'); location.reload(); });
+
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  show(b.dataset.tab);
+}));
+
+async function show(tab) {
+  current = tab;
+  try { $('#tab').replaceChildren(await views[tab]()); }
+  catch (e) { toast(e.message, true); }
+}
+
+const stat = (label, n) => h('div', { class: 'stat' }, h('div', { class: 'n' }, n), h('div', { class: 'muted' }, label));
+
+const views = {
+  async stats() {
+    const s = await call('/api/admin/stats');
+    return h('div', {},
+      h('div', { class: 'stats' },
+        stat('Klienci w programie', s.clients),
+        stat('Nowi (30 dni)', s.newClients30d),
+        stat('Pieczątki / wizyty (30 dni)', s.visits30d),
+        stat('Z polecenia (zarejestrowani)', s.referredClients),
+        stat('Z polecenia (po wizycie)', s.referredVisited),
+        stat('Nagrody wydane', s.rewardsIssued),
+        stat('Nagrody wykorzystane', s.rewardsRedeemed),
+        stat('Nieaktywni > 60 dni', s.inactive60d)),
+      h('div', { class: 'card', style: 'margin-top:14px' },
+        h('h2', {}, 'Wizyty w programie per barber (30 dni)'),
+        h('table', {}, h('tr', {}, h('th', {}, 'Barber'), h('th', {}, 'Wizyty')),
+          ...s.perBarber30d.map((b) => h('tr', {}, h('td', {}, b.name), h('td', {}, b.visits))))));
+  },
+
+  async clients() {
+    const list = await call('/api/admin/clients');
+    const exportBtn = h('button', { class: 'small secondary', onclick: downloadCsv }, 'Eksport CSV');
+    return h('div', { class: 'card' },
+      h('div', { style: 'display:flex;justify-content:space-between;align-items:center' }, h('h2', {}, `Klienci (${list.length})`), exportBtn),
+      h('div', { class: 'table-wrap' }, h('table', {},
+        h('tr', {}, ...['Imię', 'Telefon', 'Kod', 'Pieczątki', 'Wizyty', 'Polecił(a)', 'Zgoda mark.', 'Ostatnia wizyta'].map((t) => h('th', {}, t))),
+        ...list.map((c) => h('tr', {},
+          h('td', {}, c.name), h('td', {}, c.phone), h('td', {}, c.memberCode), h('td', {}, c.stamps),
+          h('td', {}, c.visits), h('td', {}, c.referredBy || '–'), h('td', {}, c.marketingConsent ? 'tak' : 'nie'),
+          h('td', {}, formatDate(c.lastVisitAt)))))));
+  },
+
+  async barbers() {
+    const list = await call('/api/admin/barbers');
+    const name = h('input', { placeholder: 'Imię' });
+    const pin = h('input', { placeholder: 'PIN (4–8 cyfr)', inputmode: 'numeric', maxlength: 8 });
+    return h('div', {},
+      h('div', { class: 'card' }, h('h2', {}, 'Barberzy'),
+        h('table', {}, ...list.map((b) => h('tr', {},
+          h('td', {}, b.name, b.active ? '' : ' (nieaktywny)'),
+          h('td', {}, h('button', { class: 'small secondary', onclick: () => changePin(b) }, 'Zmień PIN')),
+          h('td', {}, h('button', { class: 'small secondary', onclick: () => toggle(b) }, b.active ? 'Wyłącz' : 'Włącz')))))),
+      h('div', { class: 'card' }, h('h2', {}, 'Dodaj barbera'), name, h('div', { style: 'height:8px' }), pin,
+        h('button', { onclick: async () => {
+          try { await call('/api/admin/barbers', { method: 'POST', body: { name: name.value, pin: pin.value } }); toast('Dodano'); show('barbers'); }
+          catch (e) { toast(e.message, true); }
+        } }, 'Dodaj')));
+  },
+
+  async settings() {
+    const s = await call('/api/admin/settings');
+    const fields = [
+      ['salon_name', 'Nazwa salonu'],
+      ['booking_url', 'Link do rezerwacji (Booksy – link do profilu bez prowizji)'],
+      ['stamps_required', 'Ile pieczątek do nagrody'],
+      ['loyalty_reward', 'Nagroda za pełną kartę'],
+      ['referral_reward', 'Nagroda za polecenie (dla obu osób)'],
+      ['stamp_valid_months', 'Ważność pieczątek od ostatniej wizyty (miesiące, 0 = bez limitu)'],
+    ];
+    const inputs = {};
+    return h('div', { class: 'card', style: 'max-width:560px' }, h('h2', {}, 'Zasady programu'),
+      ...fields.map(([k, label]) => [h('label', {}, label), (inputs[k] = h('input', { value: s[k] }))]),
+      h('button', { onclick: async () => {
+        const body = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value]));
+        try { await call('/api/admin/settings', { method: 'PUT', body }); toast('Zapisano'); }
+        catch (e) { toast(e.message, true); }
+      } }, 'Zapisz'));
+  },
+};
+
+async function changePin(b) {
+  const pin = prompt(`Nowy PIN dla: ${b.name} (4–8 cyfr)`);
+  if (!pin) return;
+  try { await call('/api/admin/barber', { method: 'PUT', body: { id: b.id, pin } }); toast('PIN zmieniony'); }
+  catch (e) { toast(e.message, true); }
+}
+
+async function toggle(b) {
+  try { await call('/api/admin/barber', { method: 'PUT', body: { id: b.id, active: !b.active } }); show('barbers'); }
+  catch (e) { toast(e.message, true); }
+}
+
+async function downloadCsv() {
+  const res = await fetch('/api/admin/export.csv', { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) return toast('Nie udało się pobrać pliku', true);
+  const url = URL.createObjectURL(await res.blob());
+  h('a', { href: url, download: 'klienci.csv' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+init();
+</script>
+</body>
+</html>

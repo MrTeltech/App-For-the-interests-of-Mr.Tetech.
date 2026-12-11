@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Tryb barbera</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Tryb barbera</h1>
+    <button class="link hidden" id="logout">Wyloguj</button>
+  </header>
+
+  <section id="login" class="card hidden">
+    <label for="barber">Kto obsługuje?</label>
+    <select id="barber"></select>
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8">
+    <button id="loginBtn">Zaloguj</button>
+  </section>
+
+  <section id="work" class="hidden">
+    <p class="muted" id="who"></p>
+    <form id="searchForm" class="card">
+      <label for="q">Kod klienta lub końcówka numeru telefonu</label>
+      <input id="q" autocomplete="off" style="text-transform:uppercase" placeholder="np. K7M2QX albo 700">
+      <button type="submit">Szukaj</button>
+    </form>
+    <div id="results"></div>
+  </section>
+</main>
+
+<script src="/common.js"></script>
+<script>
+'use strict';
+let token = store.get('barberToken');
+
+async function init() {
+  if (token) return showWork(store.get('barberName'));
+  const barbers = await api('/api/barbers');
+  $('#barber').replaceChildren(...barbers.map((b) => h('option', { value: b.id }, b.name)));
+  $('#login').classList.remove('hidden');
+}
+
+$('#loginBtn').addEventListener('click', async () => {
+  try {
+    const r = await api('/api/barber/login', { method: 'POST', body: { barberId: Number($('#barber').value), pin: $('#pin').value } });
+    token = r.token; store.set('barberToken', token); store.set('barberName', r.name);
+    $('#pin').value = '';
+    showWork(r.name);
+  } catch (e) { toast(e.message, true); }
+});
+
+$('#logout').addEventListener('click', () => {
+  store.del('barberToken'); token = null;
+  $('#work').classList.add('hidden'); $('#logout').classList.add('hidden');
+  init();
+});
+
+function showWork(name) {
+  $('#login').classList.add('hidden');
+  $('#work').classList.remove('hidden');
+  $('#logout').classList.remove('hidden');
+  $('#who').textContent = `Zalogowany: ${name}`;
+  $('#q').focus();
+}
+
+async function search() {
+  try {
+    const list = await api(`/api/barber/find?q=${encodeURIComponent($('#q').value)}`, { token });
+    renderResults(list);
+  } catch (e) {
+    if (e.status === 401) { store.del('barberToken'); token = null; location.reload(); }
+    toast(e.message, true);
+  }
+}
+
+$('#searchForm').addEventListener('submit', (e) => { e.preventDefault(); search(); });
+
+function renderResults(list) {
+  if (!list.length) return $('#results').replaceChildren(h('p', { class: 'muted' }, 'Brak klientów.'));
+  $('#results').replaceChildren(...list.map((c) =>
+    h('div', { class: 'card' },
+      h('h2', {}, `${c.name} `, h('span', { class: 'muted' }, `${c.phone} · ${c.memberCode}`)),
+      stampGrid(c.stamps, c.stampsRequired),
+      h('button', { onclick: (e) => stamp(c, e.currentTarget) }, '+ Dodaj pieczątkę za wizytę'),
+      ...c.rewards.map((r) =>
+        h('div', { class: 'reward' },
+          h('div', {}, h('b', {}, r.type === 'loyalty' ? 'Nagroda: ' : 'Za polecenie: '), r.description),
+          h('button', { class: 'small', onclick: () => redeem(r) }, 'Wykorzystaj')))
+    )));
+}
+
+async function stamp(c, btn) {
+  if (!confirm(`Dodać pieczątkę dla: ${c.name}?`)) return;
+  btn.disabled = true;
+  try {
+    const r = await api('/api/barber/stamp', { method: 'POST', token, body: { clientId: c.id } });
+    const extra = r.newRewards.length ? ` Nowa nagroda: ${r.newRewards.map((x) => x.description).join(', ')}!` : '';
+    toast(`Dodano pieczątkę.${extra}`);
+    search();
+  } catch (e) { toast(e.message, true); btn.disabled = false; }
+}
+
+async function redeem(r) {
+  if (!confirm(`Oznaczyć jako wykorzystaną: ${r.description}?`)) return;
+  try {
+    await api('/api/barber/redeem', { method: 'POST', token, body: { rewardId: r.id } });
+    toast('Nagroda wykorzystana');
+    search();
+  } catch (e) { toast(e.message, true); }
+}
+
+init().catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>
