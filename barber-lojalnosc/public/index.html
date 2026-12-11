@@ -107,7 +107,7 @@ $('#phoneForm').addEventListener('submit', async (e) => {
     $('#newFields').classList.toggle('hidden', !r.isNew);
     if (r.isNew) $('#ref').value = store.get('pendingRef') || '';
     $('#code').focus();
-    if (r.demoCode) toast(`Kod demo: ${r.demoCode}`);
+    if (r.demoCode) toast(`Kod demo: ${r.demoCode}`, false, 15000);
   } catch (err) { toast(err.message, true); }
   btn.disabled = false;
 });

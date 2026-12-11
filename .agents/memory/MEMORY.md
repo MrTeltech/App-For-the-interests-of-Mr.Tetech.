@@ -1,1 +1,1 @@
-- [Barber app hosting](barber-app-hosting.md) — app owns "/" via repurposed api-server service; dev run needs `replit secrets exec` for secrets.
+- [Barber app hosting](barber-app-hosting.md) — app owns "/" via web artifact barber-shop; dev needs `replit secrets exec`; VM target, SQLite persistence risk.

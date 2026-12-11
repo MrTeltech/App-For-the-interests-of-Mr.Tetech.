@@ -35,10 +35,10 @@ function h(tag, attrs = {}, ...children) {
   return el;
 }
 
-function toast(msg, isError = false) {
+function toast(msg, isError = false, durationMs = 3500) {
   const t = h('div', { class: `toast${isError ? ' error' : ''}` }, msg);
   document.body.append(t);
-  setTimeout(() => t.remove(), 3500);
+  setTimeout(() => t.remove(), durationMs);
 }
 
 function stampGrid(stamps, required) {
