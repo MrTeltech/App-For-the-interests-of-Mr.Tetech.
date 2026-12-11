@@ -2,6 +2,12 @@
 
 > Stan opisany na dzień 2026-12-11, wersja aplikacji **0.1.1**. Krótsza wersja: `CONTEXT.md`.
 
+## Decyzje właściciela (2026-12-11)
+
+1. **Replit tylko jako środowisko robocze/testowe.** Produkcja z bazą SQLite działa na własnym serwerze w Dockerze (`barber-lojalnosc/docker-compose.yml`).
+2. **Szablon monorepo Replit usunięty** (`artifacts/`, `lib/`, `scripts/`, pliki pnpm/TypeScript). Repozytorium dotyczy tylko aplikacji `barber-lojalnosc`.
+3. **Gałąź `main` chroniona**, praca wyłącznie przez Pull Requesty zatwierdzane przez właściciela.
+
 ## Cel
 
 Program lojalnościowy (PWA) dla salonu **Barber SHOP Piła**. Klient instaluje aplikację z kodu QR
@@ -10,23 +16,20 @@ Rezerwacje pozostają w **Booksy** — aplikacja tylko linkuje do profilu salonu
 
 ## Struktura repozytorium
 
-| Ścieżka | Opis | Status |
-| --- | --- | --- |
-| `barber-lojalnosc/` | **Właściwa aplikacja.** Node.js 22, wbudowany `node:sqlite`, zero zależności npm. | Aktywna |
-| `barber-lojalnosc/src/server.js` | Serwer HTTP, API, serwowanie plików statycznych | |
-| `barber-lojalnosc/src/loyalty.js` | Logika biznesowa: pieczątki, nagrody, polecenia | **Zamrożona** |
-| `barber-lojalnosc/src/db.js` | Schemat SQLite, ustawienia domyślne, domyślny barber | |
-| `barber-lojalnosc/src/auth.js` | Tokeny sesji, hashowanie PIN-ów, kody | |
-| `barber-lojalnosc/src/sms.js` | Wysyłka SMS (`console` lub SMSAPI.pl) | |
-| `barber-lojalnosc/public/` | Ekrany: `index.html` (klient), `barber.html`, `admin.html`, PWA (manifest, `sw.js`) | |
-| `barber-lojalnosc/test/` | Testy `node --test` (5 testów, przechodzą) | |
-| `barber-lojalnosc/Dockerfile`, `docker-compose.yml` | Wdrożenie na własnym serwerze | |
-| `artifacts/barber-shop/` | Szablon Replit (React/Vite). **Pliki `src/` nieużywane** — artefakt służy tylko do uruchamiania `barber-lojalnosc/src/server.js` pod `/`. | Konfiguracja Replit |
-| `artifacts/mockup-sandbox/` | Szablon Replit do makiet | Nieużywany |
-| `lib/` (`api-spec`, `api-zod`, `api-client-react`, `db`) | Szablon pnpm workspace Replit (Express/Postgres/Drizzle) — **nie jest używany przez aplikację** | Szablon |
-| `scripts/` | Skrypty workspace Replit (`post-merge.sh`) | Szablon |
-| `.agents/memory/` | Notatki agenta Replit o hostingu | Historyczne |
-| `replit.md`, `.replit`, `.replitignore` | Konfiguracja i opis dla Replit | |
+| Ścieżka | Opis |
+| --- | --- |
+| `barber-lojalnosc/` | **Aplikacja.** Node.js 22, wbudowany `node:sqlite`, zero zależności npm. |
+| `barber-lojalnosc/src/server.js` | Serwer HTTP, API, serwowanie plików statycznych |
+| `barber-lojalnosc/src/loyalty.js` | Logika biznesowa: pieczątki, nagrody, polecenia (**zamrożona**) |
+| `barber-lojalnosc/src/db.js` | Schemat SQLite, ustawienia domyślne, domyślny barber |
+| `barber-lojalnosc/src/auth.js` | Tokeny sesji, hashowanie PIN-ów, kody |
+| `barber-lojalnosc/src/sms.js` | Wysyłka SMS (`console` lub SMSAPI.pl) |
+| `barber-lojalnosc/public/` | Ekrany: `index.html` (klient), `barber.html`, `admin.html`, PWA (manifest, `sw.js`) |
+| `barber-lojalnosc/test/` | Testy `node --test` (5 testów) |
+| `barber-lojalnosc/Dockerfile`, `docker-compose.yml` | **Wdrożenie produkcyjne** na własnym serwerze |
+| `.replit`, `replit.md` | Uruchamianie w Replit (środowisko robocze/testowe) |
+| `.agents/memory/` | Notatki dla agenta Replit |
+| `AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `TASKS.md`, `CHANGELOG.md`, `CONTEXT.md` | Dokumentacja wspólna agentów |
 
 ## Ekrany
 
@@ -64,17 +67,17 @@ set -a; . ./.env; set +a; npm run dev               # lokalnie, http://localhost
 docker compose up -d --build                        # serwer (nasłuch 127.0.0.1:3000)
 ```
 
-## Hosting
+## Środowiska
 
-- **Obecnie:** Replit, publikacja Autoscale (wybór właściciela). Uwaga: SQLite na Autoscale nie jest trwały —
-  dane mogą zniknąć przy restarcie/ponownej publikacji.
-- **Docelowo możliwe:** własny serwer (Docker + reverse proxy / Cloudflare Tunnel, HTTPS obowiązkowy) —
-  obszar odpowiedzialności synów właściciela.
+| Środowisko | Gdzie | Uwagi |
+| --- | --- | --- |
+| Robocze/testowe | Replit | Przycisk **Run** → `barber-lojalnosc/src/server.js`, port 3000. Sekrety w Replit → Secrets. `SMS_PROVIDER=console`. Dane testowe mogą zniknąć. **Bez publikacji produkcyjnej.** |
+| Produkcja | Własny serwer, Docker | `cd barber-lojalnosc && docker compose up -d --build`. Baza w wolumenie `./data:/data`. Nasłuch `127.0.0.1:3000`, na zewnątrz przez reverse proxy lub Cloudflare Tunnel (HTTPS obowiązkowy). Odpowiadają synowie właściciela. |
 
 ## Znane ryzyka
 
-1. Trwałość danych SQLite na Replit Autoscale.
+1. Brak kopii zapasowych bazy na serwerze produkcyjnym (do przygotowania przez infrastrukturę).
 2. Domyślny PIN barbera `1234` — trzeba go zmienić w `/admin` po wdrożeniu.
 3. Brak regulaminu i polityki prywatności (RODO).
-4. Brak automatycznych kopii zapasowych bazy.
+4. Serwer produkcyjny jeszcze nieprzygotowany (Docker, domena, HTTPS).
 5. Tryb SMS `console` w produkcji pokazuje kod logowania w aplikacji — przed startem trzeba przejść na `smsapi`.

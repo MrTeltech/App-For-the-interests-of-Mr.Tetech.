@@ -4,6 +4,17 @@ Wszystkie istotne zmiany w projekcie. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Usunięte
+- Nieużywany szablon monorepo Replit: `artifacts/` (barber-shop, mockup-sandbox), `lib/`, `scripts/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `tsconfig*.json`, `.replitignore`. Decyzja właściciela. — [claude], gałąź `claude/barber-shop-multi-agent-setup-vy62sb`
+
+### Zmienione
+- `.replit`: przycisk Run uruchamia bezpośrednio `barber-lojalnosc/src/server.js` (port 3000); usunięto konfigurację publikacji Autoscale — Replit tylko jako środowisko robocze/testowe. — [claude]
+- `.gitignore` uproszczony do potrzeb aplikacji (dodano też `*.csv` — eksporty klientów). — [claude]
+- `replit.md`, `.agents/memory/`: opis nowego sposobu uruchamiania. — [claude]
+- `PROJECT_CONTEXT.md`, `TASKS.md`, `ROADMAP.md`, `AGENTS.md`: decyzje właściciela (produkcja w Dockerze na własnym serwerze, usunięcie szablonu, praca przez PR). — [claude]
+- `AGENTS.md`, `.agents/memory/`, `replit.md`: przeredagowane na neutralny, opisowy język (bez trybu rozkazującego i sformułowań typu „bezwzględne”, „nigdy”). Treść zasad bez zmian. Powód: podejrzenie, że zewnętrzne narzędzia AI (Gemini, import z GitHub) traktują takie pliki jako próbę prompt injection. — [claude]
+- Bez zmian w kodzie aplikacji `barber-lojalnosc/` i logice biznesowej.
+
 ### Dodane
 - `AGENTS.md` — zasady współpracy agentów AI (Claude, ChatGPT, Gemini): role, gałęzie, commity, dokumentowanie, bezpieczeństwo. — [claude], gałąź `claude/barber-shop-multi-agent-setup-vy62sb`
 - `PROJECT_CONTEXT.md` — pełny opis projektu, struktury repozytorium, konfiguracji i ryzyk. — [claude]
