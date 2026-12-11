@@ -2,7 +2,7 @@ modules = ["nodejs-22"]
 
 [deployment]
 router = "application"
-deploymentTarget = "vm"
+deploymentTarget = "autoscale"
 
 [deployment.postBuild]
 args = ["pnpm", "store", "prune"]

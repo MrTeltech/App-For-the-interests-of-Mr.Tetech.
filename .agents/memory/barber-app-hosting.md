@@ -10,4 +10,5 @@ Secrets (ADMIN_PASSWORD, SESSION_SECRET) are not injected into the dev workflow 
 **Why:** without it the server exits with "Ustaw ADMIN_PASSWORD".
 The app requires ADMIN_PASSWORD >= 10 chars and SESSION_SECRET >= 40 chars.
 
-Deployment target is Reserved VM because data is a SQLite file; the published filesystem is not guaranteed to persist across republishes. Migrating to Postgres needs the user's consent.
+Deployment target is Autoscale (user explicitly chose it over the recommended VM on 2026-12-11). Data is a SQLite file, which autoscale does not persist reliably. Migrating to Postgres needs the user's consent.
+**Why:** the user asked for Autoscale.

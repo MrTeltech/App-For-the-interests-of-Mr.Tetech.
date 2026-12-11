@@ -2,7 +2,7 @@
 
 Loyalty-card PWA for a barber shop: clients collect stamps (9 paid visits, 10th haircut free), barbers stamp visits by PIN at `/barber`, owner manages settings at `/admin`.
 
-The app lives in `barber-lojalnosc/` (Node.js 22, built-in `node:sqlite`, no npm dependencies; DB file `barber-lojalnosc/data/barber.db`). It is served at `/` by the `artifacts/barber-shop: web` workflow (the React scaffold files in `artifacts/barber-shop/src` are unused; dev and production both run `barber-lojalnosc/src/server.js`). Publishing target: Reserved VM. Data lives in a SQLite file, so it may be lost on republish. Tests: `cd barber-lojalnosc && SMS_PROVIDER=console node --test test/*.test.js`. With `SMS_PROVIDER=console` the login endpoint returns `demoCode` and the client shows it in a toast. Default barber: Jhon / PIN 1234.
+The app lives in `barber-lojalnosc/` (Node.js 22, built-in `node:sqlite`, no npm dependencies; DB file `barber-lojalnosc/data/barber.db`). It is served at `/` by the `artifacts/barber-shop: web` workflow (the React scaffold files in `artifacts/barber-shop/src` are unused; dev and production both run `barber-lojalnosc/src/server.js`). Publishing target: Autoscale (user's choice). Data lives in a SQLite file, so it may be lost when instances restart or on republish. Tests: `cd barber-lojalnosc && SMS_PROVIDER=console node --test test/*.test.js`. With `SMS_PROVIDER=console` the login endpoint returns `demoCode` and the client shows it in a toast. Default barber: Jhon / PIN 1234.
 
 ## Run & Operate
 
