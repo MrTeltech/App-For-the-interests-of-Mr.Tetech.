@@ -53,3 +53,12 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Secrets and local data (Barber SHOP Piła)
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-wal
+*.db-shm
