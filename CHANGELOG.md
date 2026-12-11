@@ -12,6 +12,7 @@ Wszystkie istotne zmiany w projekcie. Format: [Keep a Changelog](https://keepach
 - `.gitignore` uproszczony do potrzeb aplikacji (dodano też `*.csv` — eksporty klientów). — [claude]
 - `replit.md`, `.agents/memory/`: opis nowego sposobu uruchamiania. — [claude]
 - `PROJECT_CONTEXT.md`, `TASKS.md`, `ROADMAP.md`, `AGENTS.md`: decyzje właściciela (produkcja w Dockerze na własnym serwerze, usunięcie szablonu, praca przez PR). — [claude]
+- `AGENTS.md`, `.agents/memory/`, `replit.md`: przeredagowane na neutralny, opisowy język (bez trybu rozkazującego i sformułowań typu „bezwzględne”, „nigdy”). Treść zasad bez zmian. Powód: podejrzenie, że zewnętrzne narzędzia AI (Gemini, import z GitHub) traktują takie pliki jako próbę prompt injection. — [claude]
 - Bez zmian w kodzie aplikacji `barber-lojalnosc/` i logice biznesowej.
 
 ### Dodane

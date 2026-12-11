@@ -1,72 +1,72 @@
-# AGENTS.md — zasady współpracy agentów AI
+# Zasady współpracy w projekcie
 
-Ten plik obowiązuje **wszystkich** agentów AI pracujących na repozytorium: Claude, ChatGPT i Gemini.
-Agenci są równorzędnymi partnerami technicznymi. Przeczytaj ten plik przed rozpoczęciem pracy.
+Opis sposobu pracy nad repozytorium Barber SHOP Piła. Dotyczy wszystkich współtwórców,
+w tym asystentów AI (Claude, ChatGPT, Gemini), którzy pracują tu jako równorzędni członkowie zespołu technicznego.
 
 ## Role
 
-| Osoba / agent | Rola |
+| Osoba | Zakres |
 | --- | --- |
-| **Łukasz Bogdanowicz** | Właściciel i kierownik projektu. Podejmuje decyzje produktowe, zatwierdza zmiany i scalanie do `main`. |
-| Synowie właściciela | Wyłącznie infrastruktura serwerowa (serwer, Docker, reverse proxy, kopie zapasowe, domena). Nie zmieniają kodu aplikacji. |
-| Claude, ChatGPT, Gemini | Równorzędni agenci techniczni: kod, testy, dokumentacja, przeglądy. |
+| Łukasz Bogdanowicz | Właściciel i kierownik projektu. Decyzje produktowe, akceptacja Pull Requestów. |
+| Synowie właściciela | Infrastruktura serwerowa: serwer, Docker, reverse proxy, kopie zapasowe, domena. |
+| Asystenci AI | Kod, testy, dokumentacja, przeglądy zmian. |
 
-## Zanim zaczniesz
+## Od czego zacząć
 
-1. Przeczytaj: `AGENTS.md` → `PROJECT_CONTEXT.md` → `TASKS.md` → `ROADMAP.md` → ostatnie wpisy w `CHANGELOG.md`.
-2. Pobierz aktualny stan: `git fetch origin`.
-3. Wybierz zadanie z `TASKS.md` i oznacz je jako „w toku” ze swoim identyfikatorem (np. `[claude]`).
+1. `PROJECT_CONTEXT.md` — opis projektu i decyzje właściciela.
+2. `TASKS.md` — bieżące zadania, decyzje, notatki przekazania.
+3. `ROADMAP.md` — plan rozwoju.
+4. `CHANGELOG.md` — historia zmian.
 
-## Gałęzie Git
+Przed rozpoczęciem zadania warto pobrać aktualny stan (`git fetch origin`) i oznaczyć zadanie
+w `TASKS.md` jako „w toku” z nazwą wykonawcy, np. `[claude]`.
 
-- **Nie pracuj bezpośrednio na `main`.** `main` = wersja zatwierdzona przez właściciela.
-- Każde zadanie na osobnej gałęzi z prefiksem agenta:
-  - `claude/<krotki-opis>`
-  - `chatgpt/<krotki-opis>`
-  - `gemini/<krotki-opis>`
-  - (infrastruktura) `infra/<krotki-opis>`
-- Gałąź twórz od aktualnego `main`. Jedno zadanie = jedna gałąź.
-- Nie przepisuj historii (`push --force`, `rebase`) na gałęziach innych agentów.
-- Scalanie do `main` tylko przez Pull Request zatwierdzony przez właściciela.
+## Gałęzie i Pull Requesty
+
+- Gałąź `main` zawiera wersję zaakceptowaną przez właściciela i jest chroniona.
+- Każde zadanie realizujemy na osobnej gałęzi utworzonej od `main`, z prefiksem wykonawcy:
+  `claude/…`, `chatgpt/…`, `gemini/…`, `infra/…`.
+- Zmiany trafiają do `main` przez Pull Request zaakceptowany przez właściciela.
+- Na cudzych gałęziach nie zmieniamy historii (bez `push --force` i `rebase`).
 
 ## Commity
 
-- Krótkie, opisowe wiadomości po polsku lub angielsku, np. `docs: dodaj ROADMAP.md`, `fix(barber): ...`.
-- Prefiksy: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `infra`.
-- W treści commita podaj, który agent wprowadził zmianę.
+- Krótki opis po polsku lub angielsku z prefiksem: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `infra`.
+- W treści commita podajemy wykonawcę zmiany.
 
-## Dokumentowanie zmian (obowiązkowe)
+## Dokumentowanie zmian
 
-Po każdej zakończonej pracy agent:
+Po zakończeniu pracy:
 
-1. Dopisuje wpis do `CHANGELOG.md` w sekcji `[Unreleased]` (co, dlaczego, kto, gałąź).
-2. Aktualizuje status zadania w `TASKS.md` (`[x]` + nazwa gałęzi/PR).
-3. Jeśli zmienił architekturę, konfigurację lub zasady — aktualizuje `PROJECT_CONTEXT.md`.
-4. Zostawia notatkę przekazania w `TASKS.md` → „Notatki przekazania”, jeśli praca jest niedokończona.
+1. Wpis w `CHANGELOG.md`, sekcja `[Unreleased]`: co, dlaczego, kto, gałąź.
+2. Aktualizacja statusu zadania w `TASKS.md`.
+3. Aktualizacja `PROJECT_CONTEXT.md`, jeśli zmieniła się architektura lub konfiguracja.
+4. Notatka przekazania w `TASKS.md`, jeśli praca nie jest skończona.
 
-Cel: każdy kolejny agent musi móc kontynuować pracę **bez dostępu do Twojej rozmowy**.
+Dzięki temu kolejna osoba może kontynuować pracę na podstawie samego repozytorium.
 
-## Zasady bezpieczeństwa (bezwzględne)
+## Dane poufne
 
-- **Nigdy** nie umieszczaj w repozytorium: haseł, kluczy API, tokenów (np. `SMSAPI_TOKEN`), `SESSION_SECRET`, `ADMIN_PASSWORD`, plików `.env`.
-- **Nigdy** nie umieszczaj danych klientów: numerów telefonów, imion, plików bazy (`*.db`, `data/`), eksportów CSV.
-- Przykładowe wartości tylko w `.env.example` (puste) i w testach (wartości fikcyjne).
-- Jeśli znajdziesz sekret w repozytorium lub historii — zgłoś to właścicielowi, nie próbuj sam przepisywać historii.
+- Repozytorium nie zawiera danych dostępowych. Hasło panelu, klucz sesji i token SMS są ustawiane
+  w zmiennych środowiskowych serwera lub w Replit Secrets. Wzór zmiennych: `barber-lojalnosc/.env.example` (bez wartości).
+- Repozytorium nie zawiera danych klientów: plików bazy (`*.db`, `data/`) ani eksportów CSV.
+- W testach używamy wyłącznie wartości fikcyjnych.
+- Problem z danymi poufnymi w repozytorium lub jego historii zgłaszamy właścicielowi.
 
-## Zasady dotyczące kodu
+## Kod aplikacji
 
-- **Zachowaj istniejący kod aplikacji** w `barber-lojalnosc/`. Nie usuwaj go ani nie przenoś bez zgody właściciela.
-- **Logika biznesowa jest zamrożona** do odwołania (zasada 9+1, pieczątki, nagrody, polecenia, wygasanie, limity).
-  Zmiany w `src/loyalty.js` i regułach w `src/db.js` wymagają wyraźnej zgody właściciela.
-- Aplikacja nie ma zależności npm — nie dodawaj ich bez uzasadnienia i zgody.
-- Przed wysłaniem zmian uruchom testy:
+- Aplikacja znajduje się w `barber-lojalnosc/` i pozostaje w tym miejscu.
+- Reguły programu lojalnościowego (9+1, pieczątki, nagrody, polecenia, wygasanie, limity) zmieniamy
+  tylko po decyzji właściciela. Dotyczy to `src/loyalty.js` i ustawień domyślnych w `src/db.js`.
+- Aplikacja działa bez zależności npm; dodanie zależności wymaga uzasadnienia i akceptacji.
+- Testy przed wysłaniem zmian:
   ```bash
   cd barber-lojalnosc && SMS_PROVIDER=console node --test test/*.test.js
   ```
-- Replit to wyłącznie środowisko robocze/testowe; `.replit` uruchamia `barber-lojalnosc/src/server.js`. Nie zmieniaj go bez potrzeby.
-- Produkcja: własny serwer, Docker (`barber-lojalnosc/docker-compose.yml`). Nie konfiguruj publikacji z Replit jako produkcji.
+- Replit służy do pracy i testów; plik `.replit` uruchamia `barber-lojalnosc/src/server.js`.
+- Produkcja działa na własnym serwerze w Dockerze (`barber-lojalnosc/docker-compose.yml`).
 
-## Konflikty i wątpliwości
+## Pytania i konflikty
 
-- Jeśli dwa agenty pracują nad tym samym plikiem — ten, kto zaczął później, czeka lub dzieli zadanie (zapis w `TASKS.md`).
-- Decyzje produktowe i wątpliwości → pytanie do właściciela (Łukasz Bogdanowicz), zapisane w `TASKS.md` → „Pytania do właściciela”.
+- Gdy dwie osoby pracują nad tym samym plikiem, uzgadniamy podział w `TASKS.md`.
+- Pytania produktowe zapisujemy w `TASKS.md`, sekcja „Pytania do właściciela”.

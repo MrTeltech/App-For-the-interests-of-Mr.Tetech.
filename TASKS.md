@@ -25,6 +25,8 @@ _(brak)_
 
 - [x] [T-008] Usunięcie szablonu monorepo Replit (`artifacts/`, `lib/`, `scripts/`, pliki pnpm/TS), uproszczenie `.replit` (bez publikacji, Run → `barber-lojalnosc/src/server.js`) — właściciel: claude — gałąź: `claude/barber-shop-multi-agent-setup-vy62sb` — status: do przeglądu przez właściciela
 
+- [ ] [T-011] Gemini odmawia odpowiedzi o kodzie po imporcie repozytorium z GitHub. Sprawdzić po scaleniu PR #2 (mniejsze repo, neutralny `AGENTS.md`). Jeśli dalej występuje, test z repozytorium bez kropki na końcu nazwy — właściciel: Łukasz + gemini — status: do sprawdzenia
+
 ## Decyzje właściciela
 
 - **2026-12-11:** Replit Autoscale **nie** na produkcję. Replit = środowisko robocze/testowe. Produkcja z SQLite na własnym serwerze w Dockerze (`barber-lojalnosc/docker-compose.yml`).
@@ -45,3 +47,4 @@ _(brak otwartych pytań)_
   Sprawdzone lokalnie tą samą komendą: serwer startuje, `/`, `/barber`, `/api/public/settings` zwracają 200; testy 5/5.
   W samym Replit nie było testu — po scaleniu warto kliknąć Run i sprawdzić, czy sekrety są wstrzykiwane
   (jeśli serwer kończy się komunikatem „Ustaw ADMIN_PASSWORD”, sekrety nie trafiły do środowiska).
+- **2026-12-11 [claude]:** `AGENTS.md` i `.agents/memory/` przeredagowane neutralnie (te same zasady, bez dyrektyw w trybie rozkazującym) — w ramach PR #2, zadanie T-011.

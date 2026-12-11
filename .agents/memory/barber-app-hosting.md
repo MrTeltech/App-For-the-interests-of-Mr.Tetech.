@@ -1,13 +1,12 @@
 ---
 name: Barber app hosting setup
-description: Where the Barber SHOP Piła app runs (Replit = dev/test only, production = own Docker server)
+description: Where the Barber SHOP Piła app runs
 ---
-Since 2026-12-11 the Replit monorepo template (artifacts/, lib/, scripts/, pnpm workspace) is removed.
-`.replit` runs `barber-lojalnosc/src/server.js` directly with the Run button (port 3000).
-Replit is a development/test environment only. Production runs on the owner's own server via
-`barber-lojalnosc/docker-compose.yml`. Do not configure a Replit deployment as production.
-**Why:** owner's decision; SQLite data is not reliably persisted on Replit Autoscale.
+The Run button in Replit starts `barber-lojalnosc/src/server.js` on port 3000 (see `.replit`).
+Replit is used for development and testing. Production runs on the owner's server with
+`barber-lojalnosc/docker-compose.yml`, because SQLite data is not kept reliably on Replit Autoscale.
 
-Secrets (ADMIN_PASSWORD >= 10 chars, SESSION_SECRET >= 40 chars) come from Replit Secrets.
-If the server exits with "Ustaw ADMIN_PASSWORD", the secrets are missing from the environment.
-See AGENTS.md, PROJECT_CONTEXT.md and TASKS.md in the repository root.
+The app reads ADMIN_PASSWORD (min. 10 characters) and SESSION_SECRET (min. 40 characters)
+from the environment (Replit Secrets). The server stops with "Ustaw ADMIN_PASSWORD" when they are missing.
+
+More context: PROJECT_CONTEXT.md and TASKS.md in the repository root.

@@ -1,1 +1,1 @@
-- [Barber app hosting](barber-app-hosting.md) — Replit = dev/test only (Run → barber-lojalnosc/src/server.js, port 3000); production = own server with Docker; secrets from Replit Secrets.
+- [Barber app hosting](barber-app-hosting.md) — Replit for development and testing, production on the owner's server with Docker.
