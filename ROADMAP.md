@@ -4,11 +4,13 @@ Priorytety ustala właściciel projektu (Łukasz Bogdanowicz). Agenci mogą prop
 
 ## Etap 0 — Organizacja współpracy (w toku)
 - [x] Wspólne pliki: `AGENTS.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`, `TASKS.md`, `CHANGELOG.md`.
-- [ ] Zasady ochrony gałęzi `main` na GitHub (tylko PR, zatwierdzenie właściciela).
+- [x] Decyzja: praca przez Pull Requesty; ochronę `main` włącza właściciel w ustawieniach GitHub.
+- [ ] Ochrona gałęzi `main` włączona w GitHub (właściciel).
 - [ ] Automatyczne testy w GitHub Actions przy każdym PR.
 
 ## Etap 1 — Gotowość produkcyjna (bez zmian logiki biznesowej)
-- [ ] Decyzja o hostingu: Replit Autoscale vs. VM/Reserved vs. własny serwer (Docker) — ze względu na trwałość SQLite.
+- [x] Decyzja o hostingu: produkcja na własnym serwerze (Docker), Replit tylko roboczo/testowo.
+- [ ] Uruchomienie serwera produkcyjnego z `docker-compose.yml` — infrastruktura.
 - [ ] Kopie zapasowe bazy (codzienne, zaszyfrowane, poza serwerem) — infrastruktura.
 - [ ] Prawdziwe SMS przez SMSAPI.pl (`SMS_PROVIDER=smsapi`).
 - [ ] Regulamin programu i polityka prywatności (RODO) + linki w formularzu rejestracji.
@@ -16,9 +18,9 @@ Priorytety ustala właściciel projektu (Łukasz Bogdanowicz). Agenci mogą prop
 - [ ] Domena (np. `klub.<domena>.pl`) i plakat z kodem QR w salonie.
 
 ## Etap 2 — Porządki techniczne
-- [ ] Decyzja: usunąć lub odizolować nieużywany szablon Replit (`lib/`, `artifacts/*/src`, `artifacts/mockup-sandbox`).
+- [x] Usunięcie nieużywanego szablonu monorepo Replit (`artifacts/`, `lib/`, `scripts/`, pliki pnpm).
 - [ ] Rozszerzenie testów (ekrany barbera/admina, wygasanie pieczątek, eksport CSV).
-- [ ] Ujednolicenie dokumentacji (`CONTEXT.md`, `replit.md`, `barber-lojalnosc/README.md`).
+- [ ] Ujednolicenie dokumentacji (`CONTEXT.md`, `barber-lojalnosc/README.md`).
 
 ## Etap 3 — Nowe funkcje (wymagają zgody właściciela)
 1. Kod QR klienta + skanowanie w trybie barbera.

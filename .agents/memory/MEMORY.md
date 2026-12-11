@@ -1,1 +1,1 @@
-- [Barber app hosting](barber-app-hosting.md) — app owns "/" via web artifact barber-shop; dev needs `replit secrets exec`; Autoscale target (user choice), SQLite persistence risk.
+- [Barber app hosting](barber-app-hosting.md) — Replit = dev/test only (Run → barber-lojalnosc/src/server.js, port 3000); production = own server with Docker; secrets from Replit Secrets.

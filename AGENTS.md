@@ -63,7 +63,8 @@ Cel: każdy kolejny agent musi móc kontynuować pracę **bez dostępu do Twojej
   ```bash
   cd barber-lojalnosc && SMS_PROVIDER=console node --test test/*.test.js
   ```
-- Nie zmieniaj konfiguracji Replit (`.replit`, `artifacts/barber-shop/.replit-artifact/`) bez potrzeby — od niej zależy publikacja.
+- Replit to wyłącznie środowisko robocze/testowe; `.replit` uruchamia `barber-lojalnosc/src/server.js`. Nie zmieniaj go bez potrzeby.
+- Produkcja: własny serwer, Docker (`barber-lojalnosc/docker-compose.yml`). Nie konfiguruj publikacji z Replit jako produkcji.
 
 ## Konflikty i wątpliwości
 
