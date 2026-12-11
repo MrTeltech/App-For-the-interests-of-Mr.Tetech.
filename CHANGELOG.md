@@ -2,6 +2,17 @@
 
 Wszystkie istotne zmiany w projekcie. Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/).
 
+## [Unreleased]
+
+### Dodane
+- `AGENTS.md` — zasady współpracy agentów AI (Claude, ChatGPT, Gemini): role, gałęzie, commity, dokumentowanie, bezpieczeństwo. — [claude], gałąź `claude/barber-shop-multi-agent-setup-vy62sb`
+- `PROJECT_CONTEXT.md` — pełny opis projektu, struktury repozytorium, konfiguracji i ryzyk. — [claude]
+- `ROADMAP.md` — plan rozwoju w etapach. — [claude]
+- `TASKS.md` — lista zadań, pytania do właściciela, notatki przekazania. — [claude]
+
+### Uwagi
+- Bez zmian w kodzie aplikacji i logice biznesowej.
+
 ## [0.1.1] - 2026-12-11
 
 ### Dodane
